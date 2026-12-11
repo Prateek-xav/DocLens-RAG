@@ -1,132 +1,54 @@
-DocLens 🔍
+# DocLens-RAG
 
-AI-Powered Document Question Answering using Retrieval-Augmented Generation (RAG)
+**A PDF research assistant built by [Prateek Kumar (@Prateek-xav)](https://github.com/Prateek-xav).**
 
-DocLens is a Retrieval-Augmented Generation (RAG) based system that allows users to upload documents and ask natural language questions about them.
-Instead of relying only on a language model’s knowledge, DocLens retrieves relevant chunks from the document and generates accurate answers grounded in the document content.
+Upload a PDF, ask questions in plain language, and check the answer against excerpts with page numbers. Compare two PDFs to find common themes, differences, and possible contradictions.
 
-The goal of this project is to make large documents easier to search, understand, and interact with using AI.
+## Features
 
-✨ Features
+- **Document library** — upload PDFs up to 50 MB, see when they are ready, and manage saved documents.
+- **Question answering and summaries** — ask about one PDF and inspect the passages retrieved for the answer.
+- **Two-document comparison** — generate a structured comparison or ask a specific question about both PDFs.
 
-    📄 Upload and process documents
-    🔎 Semantic search over document content
-    🤖 AI-generated answers grounded in document data
-    🧠 Embedding-based retrieval for relevant context
-    ⚡ Fast vector similarity search
-    💬 Natural language question answering
-    🧠 How It Works (RAG Pipeline)
+## How it works
 
-The system follows a standard Retrieval-Augmented Generation pipeline:
+1. FastAPI saves the PDF locally and uses PyPDF2 to extract its text page by page.
+2. Sentence Transformers converts overlapping passages into embeddings. ChromaDB stores them with their page numbers so it can search by meaning.
+3. For each question, the backend retrieves relevant passages and sends them to Groq to generate an answer. SQLite tracks document metadata and indexing status.
 
-Document Ingestion
-    Documents are uploaded and parsed.
+The React frontend is in `rag_pdf_platform/frontend`. The FastAPI backend and document processing code are in `rag_pdf_platform/backend`.
 
-Text Chunking
-    Documents are split into smaller chunks for efficient retrieval.
+## Run locally on Windows
 
-Embedding Generation
-    Each chunk is converted into vector embeddings.
+Install Python and Node.js, then open PowerShell:
 
-Vector Storage
-    Embeddings are stored in a vector database.
+```powershell
+git clone https://github.com/Prateek-xav/DocLens-RAG.git
+cd DocLens-RAG
+python -m venv .venv
+..venvScriptspython.exe -m pip install -r rag_pdf_platformackend
+equirements.txt
+```
 
-Query Processing
-    User asks a question.
+Start the backend:
 
-Similarity Search
-    Most relevant chunks are retrieved using vector similarity.
+```powershell
+cd rag_pdf_platformackend
+.....venvScriptspython.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+```
 
-Answer Generation
-    Retrieved context is passed to the LLM to generate the final answer.
+In a second PowerShell window, start from the repository root:
 
-🛠 Tech Stack
-AI / Machine Learning
+```powershell
+cd rag_pdf_platformrontend
+npm ci
+npm run dev
+```
 
-   - Python
-   - LangChain
-   - HuggingFace Embeddings
-   - LLM for answer generation
+Open [http://localhost:5173](http://localhost:5173) and add your Groq API key in **Settings** to use Chat and Compare.
 
-Data Processing
+PDFs need selectable text because the app does not perform OCR. PDF files and the search index are stored locally. Chat and Compare send selected excerpts to Groq.
 
-   - Document loaders
-   - Text chunking
-   - Embedding models
+## Author
 
-Vector Database
-   - ChromaDB
-
-Backend
-   - FastAPI / Python API
-
-Deployment / Environment
-   - Python virtual environment
-   - Jupyter / local development
-
-📂 Project Structure
-DocLens
-│
-├── data/                # Uploaded documents
-├── embeddings/          # Generated embeddings
-├── src/                 # Core logic
-│   ├── ingestion.py
-│   ├── embeddings.py
-│   ├── retriever.py
-│   └── rag_pipeline.py
-│
-├── app.py               # Main application
-├── requirements.txt
-└── README.md
-⚙️ Installation
-
-Clone the repository:
-
-    git clone https://github.com/Mayank-GH/DocLens.git
-    cd DocLens
-
-Create a virtual environment:
-    python -m venv venv
-
-Activate it:
-
-Windows
-
-    venv\Scripts\activate
-
-Mac/Linux
-
-    source venv/bin/activate
-
-Install dependencies:
-
-    pip install -r requirements.txt
-    ▶️ Running the Project
-
-Run the application:
-
-    Backend:
-        cd d:\github\RAG\rag_pdf_platform\backend
-        d:\github\RAG\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8765
-
-    Frontend:
-       cd d:\github\RAG\rag_pdf_platform\frontend
-       npm run dev 
-Then interact with the system by asking questions about the uploaded documents.
-
-📊 Example Use Cases
-    📚 Query large PDFs and reports
-    🏢 Internal knowledge base search
-    📑 Research paper analysis
-    🧾 Document summarization and Q&A
-
-🚀 Future Improvements
-
-    Multi-document querying
-    Web interface for document upload
-    Better ranking and reranking models
-    Support for images and tables
-    Cloud deployment
-
-👨‍💻 Author
-Mayank
+I built DocLens as a solo project. The original commits were made under my earlier GitHub account, [@Mayank-GH](https://github.com/Mayank-GH). [@Prateek-xav](https://github.com/Prateek-xav) is my current account.
